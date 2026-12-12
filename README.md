@@ -1,28 +1,54 @@
 # The Curvature–Sensitivity Crossover in Repeated Unlearning Republications
 
-**Reproducibility Artifact for IEEE TIFS Submission**  
-*Per-Target Calibrated Auditing of Heuristic Weight-Space and Differentially Private Sufficient-Statistic Defenses on Frozen Foundation-Model Ridge Heads*
+**Calibrated Auditing of Weight-Space and Differentially Private Defenses**
+
+Boubacar M. Keita, Diarra Kassim, and Xiaoqiang Di
+
+School of Computer Science and Technology and Jilin Province Key Laboratory of Network and Information Security, Changchun University of Science and Technology.
 
 ---
 
-## 1. Repository Structure & Contents
+## 1. What this repository contains
 
-This repository contains the complete source code, shell launchers, statistical verification scripts, figure generators, and full CUDA execution logs required to reproduce every table (Tables 1–3) and figure (Figures 1–3) in the manuscript:
+This is the complete reproducibility artifact for the manuscript
 
-```text
-├── fu_v4_3.py                        # Core CPU exact Sherman-Morrison unlearning & DP engine
-├── fu_v4_8_gpu.py                    # Batched CUDA per-target Monte Carlo auditor (M=300, B=3000)
-├── generate_tifs_figures.py          # Generates Fig. 1, Fig. 2, and Fig. 3 (PDF + 300 DPI PNG)
-├── run_all_experiments.sh            # Master end-to-end reproduction & verification launcher
-├── holm_correction_results.txt       # Holm-Bonferroni FWER & bootstrap CI verification output
-├── logs/                             # Complete verified execution logs
-│   ├── 00_check_sigma.log            # Analytic Gaussian DP sigma & sensitivity (sqrt(2)) verification
-│   ├── 01_cpu_quick.log              # CPU engine sanity check (4 seeds, n=4000, d=128)
-│   ├── 02_gpu_quick.log              # GPU calibration sanity check (4 seeds, B=100, M=50)
-│   ├── 03_mnist.log                  # Primary Benchmark: DINOv2 + MNIST (30 seeds, B=3000, M=300)
-│   ├── 03_cifar10.log                # Primary Benchmark: DINOv2 + CIFAR-10 (30 seeds, B=3000, M=300)
-│   ├── 03_cifar100.log               # Primary Benchmark: DINOv2 + CIFAR-100 (30 seeds, B=3000, M=300)
-│   ├── sens_gamma_0.001_cifar100.log # Regularization sensitivity ablation (gamma = 0.001, 10 seeds)
-│   ├── sens_gamma_0.01_cifar100.log  # Regularization sensitivity baseline (gamma = 0.01, 10 seeds)
-│   └── sens_gamma_0.1_cifar100.log   # Regularization sensitivity ablation (gamma = 0.1, 10 seeds)
-└── README.md                         # This step-by-step reproduction guide
+> *The Curvature–Sensitivity Crossover in Repeated Unlearning Republications:
+> Calibrated Auditing of Weight-Space and Differentially Private Defenses*
+
+The repository contains:
+
+- the **CPU reference engine** (`fu_v4_3.py`) that implements exact Sherman–Morrison unlearning, the Analytic Gaussian DP mechanism, and the frontier utilities;
+- the **GPU auditor** (`fu_v4_8_gpu.py`) that runs the per-target Monte Carlo calibration and the seed-level cluster bootstrap used in every table and figure;
+- the **feature extractor** (`extract_dino_features.py`) that produces the frozen DINO ViT-B/16 embeddings for MNIST, CIFAR-10, and CIFAR-100;
+- the **figure generator** (`generate_tifs_figures.py`) that produces Figures 1–3;
+- the **verified execution logs** (`logs/`) for the three primary benchmarks;
+- the **per-family Holm correction file** (`holm_correction_results.txt`);
+- this `README.md`.
+
+---
+
+## 2. Environment
+
+The artifact was produced with:
+
+| Component | Version |
+|-----------|---------|
+| Python | 3.10 |
+| NumPy | ≥ 1.24 |
+| SciPy | ≥ 1.10 |
+| PyTorch | ≥ 2.0 (CUDA 11.8 or 12.x) |
+| torchvision | matching PyTorch |
+| Matplotlib | ≥ 3.7 |
+| pypdf (optional, for PDF text checks) | ≥ 3.0 |
+
+A CUDA-capable GPU (NVIDIA TITAN Xp or newer) is required for the full benchmark.
+The CPU engine (`fu_v4_3.py`) runs without a GPU but is ~50× slower per seed.
+
+---
+
+## 3. Data and feature extraction
+
+The three benchmarks are built from frozen **DINO ViT-B/16** embeddings (`torch.hub.load("facebookresearch/dino:main", "dino_vitb16")`, `d = 768`), L2-normalized (`||x_i||_2 = 1`).
+
+```bash
+python extract_dino_features.py --datasets mnist cifar10 cifar100 --batch_size 256
