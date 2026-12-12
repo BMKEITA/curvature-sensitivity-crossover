@@ -1,6 +1,4 @@
-# The Curvature–Sensitivity Crossover in Repeated Unlearning Republications
-
-**Calibrated Auditing of Weight-Space and Differentially Private Defenses**
+# The Curvature–Sensitivity Crossover in Repeated Unlearning Republications: Calibrated Auditing of Weight-Space and Differentially Private Defenses
 
 Boubacar M. Keita, Diarra Kassim, and Xiaoqiang Di
 
